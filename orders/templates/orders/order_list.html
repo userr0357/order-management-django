@@ -1,0 +1,73 @@
+{% extends "orders/base.html" %}
+{% load order_extras %}
+
+{% block title %}Danh sách đơn hàng{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Danh sách đơn hàng</h1>
+    <p class="page-subtitle">Theo dõi trạng thái xử lý và thành tiền do server tự động tính.</p>
+  </div>
+  <a href="{% url 'orders:create' %}" class="btn btn-primary">+ Tạo đơn hàng</a>
+</div>
+
+<div class="filter-tabs">
+  <a href="{% url 'orders:list' %}" class="tab {% if not status_filter %}active{% endif %}">
+    Tất cả <span class="tab-count">{{ counts.ALL }}</span>
+  </a>
+  <a href="?status=NEW" class="tab {% if status_filter == 'NEW' %}active{% endif %}">
+    Mới <span class="tab-count">{{ counts.NEW }}</span>
+  </a>
+  <a href="?status=DELIVERED" class="tab {% if status_filter == 'DELIVERED' %}active{% endif %}">
+    Đã giao <span class="tab-count">{{ counts.DELIVERED }}</span>
+  </a>
+  <a href="?status=CANCELLED" class="tab {% if status_filter == 'CANCELLED' %}active{% endif %}">
+    Hủy <span class="tab-count">{{ counts.CANCELLED }}</span>
+  </a>
+</div>
+
+<div class="card">
+  {% if orders %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã đơn</th>
+            <th>Khách hàng</th>
+            <th>Mặt hàng</th>
+            <th class="num">Số lượng</th>
+            <th class="num">Đơn giá</th>
+            <th class="num">Thành tiền</th>
+            <th>Trạng thái</th>
+            <th>Ngày tạo</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><a class="link-primary" href="{% url 'orders:detail' order.pk %}">#{{ order.pk }}</a></td>
+              <td class="col-wrap">{{ order.customer }}</td>
+              <td class="col-wrap">{{ order.item }}</td>
+              <td class="num">{{ order.quantity }}</td>
+              <td class="num">{{ order.unit_price|vnd }}</td>
+              <td class="num"><strong>{{ order.total_amount|vnd }}</strong></td>
+              <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+              <td>
+                <a class="btn btn-secondary btn-sm" href="{% url 'orders:detail' order.pk %}">Xem</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Chưa có đơn hàng nào{% if status_filter %} ở trạng thái đã chọn{% endif %}.</p>
+      <a href="{% url 'orders:create' %}" class="btn btn-primary">+ Tạo đơn đầu tiên</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

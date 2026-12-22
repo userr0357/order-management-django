@@ -1,0 +1,118 @@
+{% extends "orders/base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Sửa đơn hàng #{{ order.pk }}{% else %}Tạo đơn hàng mới{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">
+      {% if mode == 'edit' %}Sửa đơn hàng #{{ order.pk }}{% else %}Tạo đơn hàng mới{% endif %}
+    </h1>
+    <p class="page-subtitle">
+      {% if mode == 'edit' %}
+        Chỉ đơn hàng đang ở trạng thái <strong>Mới</strong> mới được phép chỉnh sửa.
+      {% else %}
+        Đơn mới luôn ở trạng thái <strong>Mới</strong>; thành tiền do server tự tính từ số lượng × đơn giá.
+      {% endif %}
+    </p>
+  </div>
+  {% if mode == 'edit' %}
+    <a href="{% url 'orders:detail' order.pk %}" class="btn btn-secondary">← Quay lại chi tiết</a>
+  {% else %}
+    <a href="{% url 'orders:list' %}" class="btn btn-secondary">← Danh sách đơn</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="messages">
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-grid">
+        <div class="form-group field-full">
+          <label for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
+          {{ form.customer }}
+          {% for error in form.customer.errors %}
+            <div class="field-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group field-full">
+          <label for="{{ form.item.id_for_label }}">{{ form.item.label }}</label>
+          {{ form.item }}
+          {% for error in form.item.errors %}
+            <div class="field-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }}</label>
+          {{ form.quantity }}
+          {% for error in form.quantity.errors %}
+            <div class="field-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.unit_price.id_for_label }}">{{ form.unit_price.label }} (VNĐ)</label>
+          {{ form.unit_price }}
+          {% for error in form.unit_price.errors %}
+            <div class="field-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <div class="preview-label">
+          Thành tiền dự kiến <em>(chỉ hiển thị tạm; server sẽ tự tính lại khi lưu)</em>
+        </div>
+        <div class="preview-value" id="total-preview">0 ₫</div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {% if mode == 'edit' %}Lưu thay đổi{% else %}Tạo đơn hàng{% endif %}
+        </button>
+        {% if mode == 'edit' %}
+          <a href="{% url 'orders:detail' order.pk %}" class="btn btn-secondary">Hủy</a>
+        {% else %}
+          <a href="{% url 'orders:list' %}" class="btn btn-secondary">Hủy</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const qtyInput = document.getElementById("{{ form.quantity.id_for_label }}");
+    const priceInput = document.getElementById("{{ form.unit_price.id_for_label }}");
+    const preview = document.getElementById("total-preview");
+
+    function updatePreview() {
+      const qty = Number(qtyInput.value);
+      const price = Number(priceInput.value);
+      if (qty > 0 && price > 0) {
+        const total = qty * price;
+        preview.textContent = new Intl.NumberFormat("vi-VN", {
+          maximumFractionDigits: 2
+        }).format(total) + " ₫";
+      } else {
+        preview.textContent = "0 ₫";
+      }
+    }
+
+    qtyInput.addEventListener("input", updatePreview);
+    priceInput.addEventListener("input", updatePreview);
+    updatePreview();
+  })();
+</script>
+{% endblock %}

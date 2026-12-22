@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quản lý đơn hàng{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'orders/style.css' %}?v=2">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'orders:list' %}">
+        <span class="brand-mark">ĐH</span>
+        <span>Quản lý đơn hàng</span>
+      </a>
+      <nav class="nav">
+        <a href="{% url 'orders:list' %}" class="{% if request.resolver_match.url_name == 'list' %}active{% endif %}">Đơn hàng</a>
+        <a href="{% url 'orders:create' %}" class="{% if request.resolver_match.url_name == 'create' %}active{% endif %}">+ Tạo đơn</a>
+        <a href="{% url 'orders:revenue_report' %}" class="{% if request.resolver_match.url_name == 'revenue_report' %}active{% endif %}">Báo cáo doanh thu</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

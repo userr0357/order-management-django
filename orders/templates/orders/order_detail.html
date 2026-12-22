@@ -1,0 +1,72 @@
+{% extends "orders/base.html" %}
+{% load order_extras %}
+
+{% block title %}Chi tiết đơn hàng #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">
+      Đơn hàng #{{ order.pk }}
+      <span class="badge badge-{{ order.status }}" style="margin-left: 8px; vertical-align: middle;">
+        {{ order.get_status_display }}
+      </span>
+    </h1>
+    <p class="page-subtitle">Tạo lúc {{ order.created_at|date:"d/m/Y H:i:s" }}</p>
+  </div>
+  <a href="{% url 'orders:list' %}" class="btn btn-secondary">← Danh sách đơn</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="detail-grid">
+      <div>
+        <div class="detail-item-label">Khách hàng</div>
+        <div class="detail-item-value">{{ order.customer }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Mặt hàng</div>
+        <div class="detail-item-value">{{ order.item }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Số lượng</div>
+        <div class="detail-item-value">{{ order.quantity }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Đơn giá</div>
+        <div class="detail-item-value">{{ order.unit_price|vnd }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Thành tiền (do server tính)</div>
+        <div class="detail-item-value detail-total">{{ order.total_amount|vnd }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Cập nhật lần cuối</div>
+        <div class="detail-item-value">{{ order.updated_at|date:"d/m/Y H:i:s" }}</div>
+      </div>
+    </div>
+
+    <div class="status-panel">
+      {% if order.is_locked %}
+        <div class="lock-note">
+          Đơn hàng đã ở trạng thái <strong>{{ order.get_status_display }}</strong> — đã khóa, không thể chỉnh sửa hoặc đổi trạng thái.
+        </div>
+      {% else %}
+        <a href="{% url 'orders:edit' order.pk %}" class="btn btn-secondary">Chỉnh sửa đơn</a>
+        <div class="inline-actions">
+          <form method="post" action="{% url 'orders:change_status' order.pk %}" onsubmit="return confirm('Xác nhận đánh dấu đơn hàng là Đã giao? Sau khi xác nhận sẽ không thể sửa.');">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="{{ OrderStatus.DELIVERED }}">
+            <button type="submit" class="btn btn-success">Đánh dấu Đã giao</button>
+          </form>
+          <form method="post" action="{% url 'orders:change_status' order.pk %}" onsubmit="return confirm('Xác nhận Hủy đơn hàng này? Sau khi hủy sẽ không thể sửa.');">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="{{ OrderStatus.CANCELLED }}">
+            <button type="submit" class="btn btn-danger">Hủy đơn</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

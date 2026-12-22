@@ -1,0 +1,62 @@
+{% extends "orders/base.html" %}
+{% load order_extras %}
+
+{% block title %}Báo cáo doanh thu theo ngày{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Báo cáo doanh thu theo ngày</h1>
+    <p class="page-subtitle">Chỉ tính các đơn ở trạng thái <strong>Đã giao</strong>, gom nhóm theo <strong>ngày tạo đơn</strong> (giờ Việt Nam).</p>
+  </div>
+  <a href="{% url 'orders:list' %}" class="btn btn-secondary">← Danh sách đơn</a>
+</div>
+
+<div class="summary-cards">
+  <div class="stat-card">
+    <div class="stat-label">Tổng số đơn đã giao</div>
+    <div class="stat-value">{{ total_orders }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Tổng doanh thu</div>
+    <div class="stat-value">{{ grand_total|vnd }}</div>
+  </div>
+</div>
+
+<div class="card">
+  {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ngày tạo đơn</th>
+            <th class="num">Số đơn đã giao</th>
+            <th class="num">Tổng thành tiền</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row.report_date|date:"d/m/Y" }}</td>
+              <td class="num">{{ row.order_count }}</td>
+              <td class="num"><strong>{{ row.total_revenue|vnd }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>Tổng cộng</td>
+            <td class="num">{{ total_orders }}</td>
+            <td class="num">{{ grand_total|vnd }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Chưa có đơn hàng nào ở trạng thái <strong>Đã giao</strong> để tổng hợp doanh thu.</p>
+      <a href="{% url 'orders:list' %}" class="btn btn-primary">Xem danh sách đơn hàng</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
